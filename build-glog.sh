@@ -8,9 +8,9 @@
 
 PROJ=libglog
 VER=0.3.4
-MSVS=2013
+MSVS=2015
 
-source $(dirname "$0")/build-common.sh build-common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/build-common.sh" "$@"
 
 BASE=${PROJ#lib}-$VER
 TGZ=v${VER}.tar.gz
@@ -19,6 +19,7 @@ curl -L https://github.com/google/glog/archive/$TGZ -o $TGZ
 
 tar xzf $TGZ || cat $TGZ # if this fails, we're probably getting an http error
 cd $BASE
+patch -p3 <"$SCRIPT_DIR/glog.patches"
 case "$OS" in
 	windows)
 		devenv google-glog.sln /Upgrade
@@ -45,4 +46,4 @@ case "$OS" in
 		;;
 esac
 
-commit_and_push
+finalize_build
